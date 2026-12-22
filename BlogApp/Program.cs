@@ -21,7 +21,7 @@ builder.Services.AddScoped<ICommentRepository,EfCommentRepository>();
 builder.Services.AddScoped<IUserRepository,EfUserRepository>();
 
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options => options.LoginPath = "/Users/Login");
 
 
 var app = builder.Build();
@@ -46,6 +46,6 @@ app.MapControllerRoute(
 );
 app.MapControllerRoute(
     name:"default",
-    pattern:"{controller=Home}/{action=Index}/{id?}"
+    pattern:"{controller=Posts}/{action=Index}/{id?}"
 );
 app.Run();

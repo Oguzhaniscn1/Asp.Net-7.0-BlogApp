@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Reflection.Metadata;
 using System.Security.Claims;
 using BlogApp.Data.Abstract;
@@ -53,6 +54,7 @@ namespace BlogApp.Controllers
         }
 
 
+        [Authorize]
         [HttpPost]
         public JsonResult AddComment(int PostId, string Text)
         {            // // bir return yolu // return Redirect("/posts/details/"+Url);
@@ -82,11 +84,13 @@ namespace BlogApp.Controllers
             });
         }
 
+        [Authorize]
         public IActionResult Create()
         {
             return View();
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult Create(PostCreateViewModel model)
         {

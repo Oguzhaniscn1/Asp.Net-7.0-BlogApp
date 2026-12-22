@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection.Metadata;
 using System.Security.Claims;
@@ -19,6 +20,7 @@ namespace BlogApp.Controllers
     {
 
         private readonly IUserRepository _userRepository;
+        private readonly PasswordHasher<User> _passwordHasher = new();
         public UsersController(IUserRepository userRepository)
         {
             _userRepository=userRepository;
@@ -49,13 +51,14 @@ namespace BlogApp.Controllers
                 var user=await _userRepository.Users.FirstOrDefaultAsync(x=>x.UserName==model.UserName||x.Email==model.Email);
                 if(user==null)
                 {
-                    _userRepository.CreateUser(new User{
+                    var newUser = new User{
                         UserName=model.UserName,
                         Name=model.Name,
                         Email=model.Email,
-                        Password=model.Password,
                         Image="p2.jpg"
-                    });
+                    };
+                    newUser.Password = _passwordHasher.HashPassword(newUser, model.Password!);
+                    _userRepository.CreateUser(newUser);
                     return RedirectToAction("Login");
                 }
                 else
@@ -83,9 +86,9 @@ namespace BlogApp.Controllers
         {
             if(ModelState.IsValid)
             {
-                var isUser=_userRepository.Users.FirstOrDefault(x=>x.Email==model.Email&&x.Password==model.Password);
+                var isUser=_userRepository.Users.FirstOrDefault(x=>x.Email==model.Email);
 
-                if(isUser!=null)
+                if(isUser?.Password!=null && _passwordHasher.VerifyHashedPassword(isUser, isUser.Password, model.Password!) != PasswordVerificationResult.Failed)
                 {
                     var userClaims=new List<Claim>();
                     userClaims.Add(new Claim(ClaimTypes.NameIdentifier, isUser.UserId.ToString()));
@@ -94,7 +97,7 @@ namespace BlogApp.Controllers
                     userClaims.Add(new Claim(ClaimTypes.UserData, isUser.Image??""));
 
 
-                    if(isUser.Email=="info.oguzhaniscn.com")
+                    if(isUser.Email=="info@oguzhaniscn.com")
                     {
                         userClaims.Add(new Claim(ClaimTypes.Role, "Admin"));
 

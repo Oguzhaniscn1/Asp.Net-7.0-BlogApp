@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using BlogApp.Entity;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,12 +34,18 @@ namespace BlogApp.Data.Concrete.EfCore
 
                 if (!context.Users.Any())
                 {
-                    context.Users.AddRange(
-                        new User { UserName = "oguzhaniscn",Name="oguzhaniscn",Email="info@oguzhaniscn.com",Password="123456",Image="p1.jpg" },
-                        new User { UserName = "sametiscn",Name="sametiscn",Email="info@sametiscn.com",Password="12345",Image="p2.jpg" }
-                        
-
-                    );
+                    var passwordHasher = new PasswordHasher<User>();
+                    var users = new[]
+                    {
+                        new User { UserName = "oguzhaniscn",Name="oguzhaniscn",Email="info@oguzhaniscn.com",Image="p1.jpg" },
+                        new User { UserName = "sametiscn",Name="sametiscn",Email="info@sametiscn.com",Image="p2.jpg" }
+                    };
+                    foreach (var user in users)
+                    {
+                        // Yalnizca yerel gelistirme icin ornek parola
+                        user.Password = passwordHasher.HashPassword(user, "demo1234");
+                    }
+                    context.Users.AddRange(users);
                     context.SaveChanges();
                 }
 
